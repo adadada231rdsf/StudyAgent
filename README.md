@@ -2,6 +2,11 @@
 
 《软件工程》实验三项目（宋逸轩 / 242806010116 / 计科1班）。
 
+- 仓库：https://github.com/adadada231rdsf/StudyAgent
+- 演示视频：[`docs/StudyAgent_演示视频.mp4`](docs/StudyAgent_演示视频.mp4)（约 42 秒）
+- 实验报告：[`docs/242806010116_实验三_StudyAgent实验报告.docx`](docs/242806010116_实验三_StudyAgent实验报告.docx)
+- 答辩 PPT：[`docs/242806010116_实验三_StudyAgent答辩.pptx`](docs/242806010116_实验三_StudyAgent答辩.pptx)
+
 单 Agent + 真实工具调用 + 评估：用户用自然语言查询课程作业、查看待办、生成学习计划，
 并在**明确确认**后由 Agent 调用 `create_task` 写入数据库。
 
