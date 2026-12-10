@@ -3,6 +3,7 @@
 《软件工程》实验三项目（宋逸轩 / 242806010116 / 计科1班）。
 
 - 仓库：https://github.com/adadada231rdsf/StudyAgent
+- 本地访问地址：http://127.0.0.1:5001 （启动 `python -m app.web` 后打开）
 - 演示视频：[`docs/242806010116宋逸轩_软件演示.mp4`](docs/242806010116宋逸轩_软件演示.mp4)（约 42 秒）
 - 实验报告：[`docs/242806010116宋逸轩_实验三_StudyAgent实验报告.docx`](docs/242806010116宋逸轩_实验三_StudyAgent实验报告.docx)
 - PPT：[`docs/242806010116宋逸轩_实验三_StudyAgent.pptx`](docs/242806010116宋逸轩_实验三_StudyAgent.pptx)
