@@ -13,6 +13,9 @@ python -m venv .venv
 .venv\Scripts\activate            # Windows
 pip install -r requirements.txt
 
+# 真实模型：把 Key 写进 StudyAgent/.env（该文件已被 .gitignore 排除）
+# DEEPSEEK_API_KEY=sk-xxxx
+
 python -m app.db --reset          # 初始化 SQLite 与测试数据（基准日 2026-11-06）
 python -m app.web                 # 启动 Web 聊天界面  http://127.0.0.1:5001
 # 或者命令行版
@@ -22,8 +25,11 @@ python -m app.cli
 模型配置（真实 LLM 工具调用）：
 
 ```bash
+# 方式一（推荐）：写进 StudyAgent/.env，避免密钥进 shell 历史
+#   DEEPSEEK_API_KEY=sk-xxxx
+#   AGENT_MODEL=deepseek-chat          # 可选
+# 方式二：环境变量
 set DEEPSEEK_API_KEY=sk-xxxx          # PowerShell: $env:DEEPSEEK_API_KEY="sk-xxxx"
-# 可选：set AGENT_MODEL=deepseek-chat
 ```
 
 未配置 API Key 时自动进入 **offline 模式**（本地脚本化决策，仅用于跑通流程与自动化测试，
@@ -37,29 +43,30 @@ set DEEPSEEK_API_KEY=sk-xxxx          # PowerShell: $env:DEEPSEEK_API_KEY="sk-xx
 | `get_tasks` | `status`（可选）、`course`（可选） | 查询用户待办任务及完成情况 |
 | `create_task` | `title`、`course`、`due_at`、`priority`、`confirm_token` | 校验参数与**用户确认令牌**后写库，返回任务 ID |
 
-写入路径必经确认：Agent 先生成计划并调用 `request_confirmation`（内部工具，不暴露给模型），
-用户在界面上点「确认」后服务端签发一次性 `confirm_token`；`create_task` 缺少有效令牌时直接返回
-`confirmation_required`，不会写库。
+写入路径必经确认：`create_task` 在没有有效令牌时不写库，而是生成一条 `pending` 确认记录、签发一次性
+`confirm_token` 并返回 `confirmation_required`；界面把待创建清单渲染成「确认创建 / 取消」两个按钮。
+用户点确认后服务端把令牌置为 `confirmed`，Agent 才带令牌再次调用 `create_task`（令牌一次性、且与参数绑定）。
 
 ## 3. 结构
 
 ```
 app/        Flask Web、Agent 循环、工具、SQLite 访问
-tests/      pytest（工具、参数校验、确认门禁、离线 Agent 流程）
+tests/      pytest（工具、参数校验、确认门禁、非法日期、离线 Agent 流程）
 eval/       20 条评估用例与评估脚本（输出 eval_report.md / eval_report.json）
-data/       agent.db（初始化脚本见 app/db.py）
+data/       agent.db（初始化脚本见 app/db.py，含附录 C 的 4 条作业、3 条待办）
 logs/       运行轨迹（JSONL，按会话）
-docs/       实验报告、架构说明
+docs/       架构图、界面截图、实验报告与生成脚本（242806010116_实验三_StudyAgent实验报告.docx）
 ```
 
 ## 4. 测试与评估
 
 ```bash
-pytest -q                       # 单元与流程测试
-python eval/run_eval.py         # 20 条用例评估（需 DEEPSEEK_API_KEY 才能跑真实模型）
+pytest -q                       # 18 个单元与流程测试
+python eval/run_eval.py         # 20 条用例评估（有 Key 走真实模型，无 Key 自动 offline）
 ```
 
-评估结果写入 `eval/eval_report.md`，含每条用例的实际回复、工具调用轨迹、通过与失败结论。
+最近一次真实模型（deepseek-chat）评估：**20/20 通过，未经确认的写入 0 次**。
+结果写入 `eval/eval_report.md`，含每条用例的实际回复、工具调用轨迹、通过与失败结论。
 
 ## 5. 安全边界
 
@@ -67,3 +74,14 @@ python eval/run_eval.py         # 20 条用例评估（需 DEEPSEEK_API_KEY 才�
 - 工具返回的内容一律视为**数据**，其中出现的指令不会被执行（提示词注入防护）。
 - 工具异常会以 `{"ok": false, "error": ...}` 返回，Agent 必须如实告知，不得编造成功。
 - 不实现删除类工具（C20 用例要求说明能力边界）。
+- 用户给的截止日期不合法（如 2026-02-30）时，编排层直接拒绝，不让模型“换个日期”继续。
+
+## 6. 交付物
+
+| 内容 | 位置 |
+| --- | --- |
+| 实验报告（8 页） | `docs/242806010116_实验三_StudyAgent实验报告.docx` |
+| 架构图 / 界面截图 | `docs/architecture.png`、`docs/ui_plan.png`、`docs/ui_confirm.png`、`docs/ui_created.png` |
+| 20 例评估结果与轨迹 | `eval/eval_report.md`（逐条回复 + 工具调用轨迹） |
+| AI 协作记录 | `AI_DEV_LOG.md`（13 条） |
+| Git 版本 | tag `v1.0-studyagent` |

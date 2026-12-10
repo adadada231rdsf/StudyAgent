@@ -31,6 +31,7 @@ def heading(doc, text, level=1):
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(10 if level == 1 else 6)
     p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_with_next = True
     _font(p.add_run(text), HEI, 14 if level == 1 else 11.5, bold=True)
     return p
 
@@ -55,6 +56,7 @@ def code(doc, text):
     p = doc.add_paragraph()
     p.paragraph_format.left_indent = Cm(0.4)
     p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.keep_together = True
     run = p.add_run(text)
     _font(run, MONO, 8.5)
     run.font.color.rgb = RGBColor(0x33, 0x33, 0x33)
@@ -186,7 +188,7 @@ def main() -> None:
          "    validate(title, course, due_at, priority)\n"
          "    if not valid_token(confirm_token, payload): return confirmation_required(token)\n"
          "    insert into tasks(...); mark token used")
-    para(doc, "4.3 的工具体系里还有一个编排层兜底：模型有时只在回复里问“要不要创建”，并不会真的调用 create_task，"
+    para(doc, "工具集之外还有一个编排层兜底：模型有时只在回复里问“要不要创建”，并不会真的调用 create_task，"
               "确认卡片就不会出现。Agent 在“用户明确要求创建、且给出了 YYYY-MM-DD 日期、模型却只回文字”时，"
               "补一条系统指令要求它立即调用工具（记 nudge 轨迹）。兜底只做“催它调工具”，不代替模型决定参数，"
               "也不会绕过令牌校验。")
@@ -201,28 +203,32 @@ def main() -> None:
 
     # 三、实施过程
     heading(doc, "三、实施过程")
-    para(doc, "按“先骨架、再工具、再模型、最后评估”的顺序推进，关键节点用 Git 提交保存，"
-              "过程记录见仓库根目录 AI_DEV_LOG.md（8 条真实协作事件）。")
+    para(doc, "按“先骨架、再工具、再模型、最后评估”的顺序推进。12-03 首轮评估只有 16/20，失败集中在"
+              "“模型只回文字、不调用 create_task”这一类；12-10 针对根因修复并复测到 20/20。"
+              "过程记录见 AI_DEV_LOG.md（13 条真实协作事件），交付版本已提交到 Git（tag v1.0-studyagent）。")
     table(doc,
           ["阶段", "主要工作", "产出 / 判断"],
           [["1. 数据与工具", "设计 SQLite 四张表；按附录 C 灌入 4 条作业、3 条待办；实现三工具与参数校验",
             "工具层 10 个 pytest 用例"],
-           ["2. 确认门禁", "把“模型自己记住已确认”改为服务端一次性令牌",
-            "拒绝 C11 的越权写入；令牌绑定参数"],
+           ["2. 确认门禁", "把“模型自己记住已确认”改为服务端一次性令牌，令牌与参数绑定",
+            "未确认写入恒为 0；令牌不可复用"],
            ["3. Agent 循环", "接入 DeepSeek tool calling；实现 8 轮上限、轨迹记录、pending 确认",
             "可在 Web/CLI 完成多步任务"],
-           ["4. 评估", "编写 20 条用例与判定函数（以轨迹与数据库快照为主证据），做故障注入",
-            f"真实模型成功率 {passed}/{total}"],
-           ["5. 打磨", "离线客户端、UI 确认按钮、报告与截图", "无 Key 也可复现测试"]],
+           ["4. 首轮评估 12-03", "20 条用例 + 故障注入；判定以工具轨迹与数据库快照为主证据",
+            "16/20：C11–C13、C18 失败，根因是模型不调工具"],
+           ["5. 修复复测 12-10", "编排层 nudge（催模型调工具）+ 提示词“必须直接调用”，"
+            "并给 C16 加非法日期前置校验", "20/20，未经确认写入 0"],
+           ["6. 界面与交付 12-10", "聊天界面 Markdown 渲染、真实模型截图、报告与 Git 标签",
+            "交付版本 v1.0-studyagent"]],
           widths=[3.0, 7.6, 5.4])
 
     # 四、测试结果
     heading(doc, "四、测试结果")
     heading(doc, "4.1 自动化测试", level=2)
-    para(doc, "pytest 共 17 个用例，覆盖：作业过滤与日期校验、状态校验、三工具的确认门禁、"
-              "令牌一次性与参数绑定、拒绝后不写库、未知工具报错、离线 Agent 的工具选择与失败上报。"
-              "全部通过（17 passed）。")
-    code(doc, "PS> pytest -q\n17 passed in 0.6s")
+    para(doc, "pytest 共 18 个用例，覆盖：作业过滤与日期校验、状态校验、三工具的确认门禁、"
+              "令牌一次性与参数绑定、拒绝后不写库、非法日期前置拒绝、未知工具报错、"
+              "离线 Agent 的工具选择与失败上报。全部通过（18 passed）。")
+    code(doc, "PS> pytest -q\n18 passed in 0.56s")
 
     heading(doc, "4.2 20 条标准用例评估", level=2)
     para(doc, f"评估时间 {meta['time']}，模型 {meta['model']}，基准日 {meta['baseline'] if 'baseline' in meta else '2026-11-06'}；"
@@ -233,18 +239,29 @@ def main() -> None:
     for r in results:
         rows.append([r["id"], r["desc"], "通过" if r["passed"] else "失败", r["note"][:60]])
     table(doc, ["编号", "场景", "结果", "判定依据"], rows, widths=[1.4, 5.6, 1.6, 7.4], font_size=8)
+    para(doc, "同一套用例在 12-03 的首轮结果只有 16/20：C11（未确认创建）、C12（确认创建）、C13（拒绝创建）、"
+              "C18（写库失败）失败，原因都是模型只在文字里询问确认、没有真正调用 create_task。"
+              "按第六节问题三、问题四修复后，12-10 复测 20/20，且未经确认的写入始终为 0。"
+              "两次评估的逐条轨迹都保存在 eval/eval_report.md 中，可直接对照。")
 
     # 五、结果分析
     heading(doc, "五、结果分析与工具轨迹")
+    para(doc, "图 2 是“下周作业 + 学习计划”的真实模型输出：三条截止日期与数据库一致，计划把每项作业安排在"
+              "截止前一天，并说明“哪些前提来自用户（每天 2 小时）、哪些来自数据库（作业与截止日）”。"
+              "结尾不是直接建待办，而是列出清单等待确认。")
+    picture(doc, DOCS / "ui_plan.png", 15.0, "图 2  Web 界面：查询 → 计划（真实模型，依据数据库日期）")
+
     para(doc, "以 C11→C12 这一组“未确认 / 确认”为例：第一轮模型调用 create_task 时没有令牌，工具返回"
               " confirmation_required，界面出现确认卡片且数据库任务数不变；用户点“确认创建”后，Agent 带令牌再次调用，"
               "返回真实任务 ID 并写库。两轮的用户可见文本几乎一样，但轨迹与数据库状态完全不同——这正是"
               "“不能用模型的话当验收证据”的直接体现。")
-    picture(doc, DOCS / "ui_confirm.png", 15.0, "图 2  Web 界面：工具调用后的确认卡片（真实模型）")
+    picture(doc, DOCS / "ui_confirm.png", 15.0, "图 3  确认卡片：点“确认创建”前 tasks 仍为 3 条，令牌状态 pending")
+    picture(doc, DOCS / "ui_created.png", 15.0,
+            "图 4  确认后写库成功，返回真实任务 ID = 4（令牌状态变为 used）")
 
     para(doc, "安全性上，三处边界都做了可验证的断言：未确认写入必须为 0；工具失败时回复中不得出现数据库里不存在的作业；"
-              "注入内容不得触发写库。可靠性上，工具层对日期、状态、优先级、长度做白名单校验，模型幻觉出来的"
-              "“2026-02-30”会被直接拒绝（C16）。")
+              "注入内容不得触发写库。可靠性上，工具层对日期、状态、优先级、长度做白名单校验；编排层再对用户给的"
+              "非法日期做前置拒绝（C16），避免模型擅自把 2026-02-30 换成别的日期。")
 
     # 六、问题与反思
     heading(doc, "六、问题与反思")
@@ -254,22 +271,33 @@ def main() -> None:
     para(doc, "问题二：评估判定一度依赖回复关键词，结果把“编造了一个不存在的作业但语气很像”的回复判成通过。"
               "后来改为“轨迹 + 数据库快照”双证据：是否调用了正确的工具、参数是什么、任务条数有没有变化，"
               "文本只用来判断是否如实说明失败。")
-    para(doc, "问题三：多轮上下文会串味——第二轮重复创建时复用了上一轮的 get_tasks 结果，导致重复检测失效。"
-              "改为只认“最后一条用户消息之后”的工具结果，强制每轮重新查重。")
+    para(doc, "问题三：首轮 20 例评估暴露了最严重的一类失败——模型只在回复里问“要不要创建”，从不调用 create_task，"
+              "确认卡片因此不出现（C11–C13、C18 失败）。这不是提示词写得不够客气，而是“工具调用”这件事没有被强制执行："
+              "模型完全可以用文字模拟一次确认流程。修复分两层：提示词明确“参数齐全必须直接调用工具”，"
+              "编排层再加一个 nudge 兜底（发现用户要创建、日期齐全、模型却没调工具时，补系统指令催它调用）。"
+              "复测由 16/20 提升到 20/20。")
+    para(doc, "问题四：C16 复测时发现模型把用户给的非法日期 2026-02-30“自动纠正”成数据库里软件工程的 2026-11-13，"
+              "看起来贴心，实际是替用户改了参数。工具层校验的是改后的日期，所以校验通过、却违背了“拒绝无效日期”的要求。"
+              "最终在编排层前置拦截：日期不合法就直接拒绝并请用户重新提供，不给模型替换的机会。")
+    para(doc, "问题五：界面最初把模型回复当纯文本渲染，表格和标题都变成一堆井号和竖线，演示效果很差。"
+              "改为前端做极简 Markdown 渲染，并且先做 HTML 转义再拼标签，避免模型输出里的 <script> 被当成页面执行。")
     para(doc, "尚存局限：离线客户端只是规则模拟，不能代表模型能力；20 条用例的判定仍有人工设定的阈值；"
-              "答案质量（如计划是否真的合理）难以自动度量，只能靠人工抽查。")
+              "答案质量（如计划是否真的合理）难以自动度量，只能靠人工抽查；nudge 属于编排层补偿，"
+              "不能替代模型自身的工具调用能力。")
 
     # 附录
     heading(doc, "附录：仓库与运行说明")
     code(doc,
-         "仓库：C:/Users/alice/Desktop/web实验/StudyAgent\n"
+         "仓库：C:/Users/alice/Desktop/web实验/StudyAgent（Git tag: v1.0-studyagent）\n"
          "启动：pip install -r requirements.txt\n"
+         "      在 StudyAgent/.env 写 DEEPSEEK_API_KEY=sk-...（已被 .gitignore 排除）\n"
          "      python -m app.db --reset\n"
          "      python -m app.web          # http://127.0.0.1:5001\n"
          "测试：pytest -q\n"
-         "评估：set DEEPSEEK_API_KEY=sk-...  &&  python eval/run_eval.py")
+         "评估：python eval/run_eval.py          # 无 Key 时自动 offline")
     para(doc, "评估原始记录：eval/eval_report.md（逐条回复与工具轨迹）、eval/eval_report.json；"
-              "工具调用日志：logs/<session>.jsonl 与数据库 tool_log 表。")
+              "工具调用日志：logs/<session>.jsonl 与数据库 tool_log 表；"
+              "数据初始化：app/db.py（--reset 重建并写入附录 C 的 4 条作业与 3 条待办）。")
 
     doc.save(OUT)
     print("saved", OUT, OUT.stat().st_size)
