@@ -12,7 +12,7 @@ from pptx.util import Emu, Inches, Pt
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-OUT = DOCS / "242806010116_实验三_StudyAgent.pptx"
+OUT = DOCS / "242806010116宋逸轩_实验三_StudyAgent.pptx"
 
 INK = RGBColor(0x0F, 0x17, 0x2A)
 MUTED = RGBColor(0x64, 0x74, 0x8B)

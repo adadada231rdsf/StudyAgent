@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 FRAME_DIRS = [ROOT / "docs" / "frames", ROOT / "docs" / "frames2"]
-OUT = ROOT / "docs" / "软件演示.mp4"
+OUT = ROOT / "docs" / "242806010116宋逸轩_软件演示.mp4"
 FFMPEG = None
 
 W = 1200

@@ -13,7 +13,7 @@ from docx.shared import Cm, Pt, RGBColor
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-OUT = ROOT / "docs" / "242806010116_实验三_StudyAgent实验报告.docx"
+OUT = ROOT / "docs" / "242806010116宋逸轩_实验三_StudyAgent实验报告.docx"
 
 SONG, HEI, MONO = "宋体", "黑体", "Consolas"
 
