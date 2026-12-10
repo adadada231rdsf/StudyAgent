@@ -92,7 +92,7 @@ def main() -> None:
     # 1 封面
     s = add_slide(prs)
     rect(s, 0, 0, Inches(0.28), H, ACCENT)
-    text(s, "《软件工程》课程实验三 · 答辩", Inches(1.1), Inches(1.6), Inches(10), Inches(0.5), 16, True, ACCENT)
+    text(s, "《软件工程》课程实验三", Inches(1.1), Inches(1.6), Inches(10), Inches(0.5), 16, True, ACCENT)
     text(s, "StudyAgent", Inches(1.1), Inches(2.1), Inches(10), Inches(1.1), 54, True, INK)
     text(s, "基于大语言模型与工具调用的智能学习助理 Agent", Inches(1.1), Inches(3.15), Inches(10.5), Inches(0.6), 22, False, MUTED)
     text(s, "计科1班 · 242806010116 · 宋逸轩", Inches(1.1), Inches(5.2), Inches(8), Inches(0.4), 15, False, MUTED)
