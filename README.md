@@ -55,7 +55,7 @@ tests/      pytest（工具、参数校验、确认门禁、非法日期、离�
 eval/       20 条评估用例与评估脚本（输出 eval_report.md / eval_report.json）
 data/       agent.db（初始化脚本见 app/db.py，含附录 C 的 4 条作业、3 条待办）
 logs/       运行轨迹（JSONL，按会话）
-docs/       架构图、界面截图、实验报告与生成脚本（242806010116_实验三_StudyAgent实验报告.docx）
+docs/       架构图、界面截图、实验报告/PPT/演示视频与生成脚本
 ```
 
 ## 4. 测试与评估
@@ -80,8 +80,11 @@ python eval/run_eval.py         # 20 条用例评估（有 Key 走真实模型�
 
 | 内容 | 位置 |
 | --- | --- |
-| 实验报告（8 页） | `docs/242806010116_实验三_StudyAgent实验报告.docx` |
-| 架构图 / 界面截图 | `docs/architecture.png`、`docs/ui_plan.png`、`docs/ui_confirm.png`、`docs/ui_created.png` |
+| 实验报告 | `docs/242806010116_实验三_StudyAgent实验报告.docx` |
+| 答辩 PPT | `docs/242806010116_实验三_StudyAgent答辩.pptx` |
+| 演示视频（约 42 秒，含章节字幕） | `docs/StudyAgent_演示视频.mp4` |
+| 架构图 / 界面截图 | `docs/architecture.png`、`docs/ui_chat.png`、`docs/ui_confirm.png`、`docs/ui_created2.png` |
 | 20 例评估结果与轨迹 | `eval/eval_report.md`（逐条回复 + 工具调用轨迹） |
-| AI 协作记录 | `AI_DEV_LOG.md`（13 条） |
-| Git 版本 | tag `v1.0-studyagent` |
+| AI 协作记录 | `AI_DEV_LOG.md` |
+| 生成脚本（可复现） | `docs/make_diagram.py`、`docs/make_ppt.py`、`docs/build_report.py`、`docs/build_video.py` |
+

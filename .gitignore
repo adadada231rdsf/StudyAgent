@@ -6,6 +6,10 @@ data/*.db
 tests/_agent_test.db
 logs/*.jsonl
 .pytest_cache/
-eval/eval_report.json
 docs/~$*
 _smoke_real.py
+docs/frames/
+docs/frames2/
+docs/ppt_preview/
+docs/thumb*.png
+run_server.bat
