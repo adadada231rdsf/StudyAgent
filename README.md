@@ -3,7 +3,7 @@
 《软件工程》实验三项目（宋逸轩 / 242806010116 / 计科1班）。
 
 - 仓库：https://github.com/adadada231rdsf/StudyAgent
-- 演示视频：[`docs/StudyAgent_演示视频.mp4`](docs/StudyAgent_演示视频.mp4)（约 42 秒）
+- 演示视频：[`docs/软件演示.mp4`](docs/软件演示.mp4)（约 42 秒）
 - 实验报告：[`docs/242806010116_实验三_StudyAgent实验报告.docx`](docs/242806010116_实验三_StudyAgent实验报告.docx)
 - PPT：[`docs/242806010116_实验三_StudyAgent.pptx`](docs/242806010116_实验三_StudyAgent.pptx)
 
@@ -87,7 +87,7 @@ python eval/run_eval.py         # 20 条用例评估（有 Key 走真实模型�
 | --- | --- |
 | 实验报告 | `docs/242806010116_实验三_StudyAgent实验报告.docx` |
 | PPT | `docs/242806010116_实验三_StudyAgent.pptx` |
-| 演示视频（约 42 秒，含章节字幕） | `docs/StudyAgent_演示视频.mp4` |
+| 演示视频（约 42 秒，含章节字幕） | `docs/软件演示.mp4` |
 | 架构图 / 界面截图 | `docs/architecture.png`、`docs/ui_chat.png`、`docs/ui_confirm.png`、`docs/ui_created2.png` |
 | 20 例评估结果与轨迹 | `eval/eval_report.md`（逐条回复 + 工具调用轨迹） |
 | AI 协作记录 | `AI_DEV_LOG.md` |
