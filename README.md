@@ -5,7 +5,7 @@
 - 仓库：https://github.com/adadada231rdsf/StudyAgent
 - 演示视频：[`docs/StudyAgent_演示视频.mp4`](docs/StudyAgent_演示视频.mp4)（约 42 秒）
 - 实验报告：[`docs/242806010116_实验三_StudyAgent实验报告.docx`](docs/242806010116_实验三_StudyAgent实验报告.docx)
-- 答辩 PPT：[`docs/242806010116_实验三_StudyAgent答辩.pptx`](docs/242806010116_实验三_StudyAgent答辩.pptx)
+- PPT：[`docs/242806010116_实验三_StudyAgent.pptx`](docs/242806010116_实验三_StudyAgent.pptx)
 
 单 Agent + 真实工具调用 + 评估：用户用自然语言查询课程作业、查看待办、生成学习计划，
 并在**明确确认**后由 Agent 调用 `create_task` 写入数据库。
@@ -86,7 +86,7 @@ python eval/run_eval.py         # 20 条用例评估（有 Key 走真实模型�
 | 内容 | 位置 |
 | --- | --- |
 | 实验报告 | `docs/242806010116_实验三_StudyAgent实验报告.docx` |
-| 答辩 PPT | `docs/242806010116_实验三_StudyAgent答辩.pptx` |
+| PPT | `docs/242806010116_实验三_StudyAgent.pptx` |
 | 演示视频（约 42 秒，含章节字幕） | `docs/StudyAgent_演示视频.mp4` |
 | 架构图 / 界面截图 | `docs/architecture.png`、`docs/ui_chat.png`、`docs/ui_confirm.png`、`docs/ui_created2.png` |
 | 20 例评估结果与轨迹 | `eval/eval_report.md`（逐条回复 + 工具调用轨迹） |
